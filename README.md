@@ -2,8 +2,6 @@
 
 Hi! I'm Alex Dederich. This repository is a Todo list application I built as a technical demonstration for Ramaker & Associates. It showcases a full-stack TALL stack application with a production-grade AWS deployment.
 
-The live app is running at: **http://Ramake-Farga-UjiBHFpTW65k-488353192.us-west-2.elb.amazonaws.com**
-
 ---
 
 ## What it does

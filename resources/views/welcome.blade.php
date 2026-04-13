@@ -176,6 +176,20 @@
                         Include it as <code class="bg-gray-100 text-gray-800 text-sm px-1.5 py-0.5 rounded">Authorization: Bearer &lt;token&gt;</code> on all subsequent requests.
                     </p>
 
+                    @php
+                    function methodBadge(string $method): string {
+                        $classes = match($method) {
+                            'GET'    => 'bg-green-100 text-green-700',
+                            'POST'   => 'bg-blue-100 text-blue-700',
+                            'PUT'    => 'bg-yellow-100 text-yellow-700',
+                            'PATCH'  => 'bg-purple-100 text-purple-700',
+                            'DELETE' => 'bg-red-100 text-red-700',
+                            default  => 'bg-gray-100 text-gray-700',
+                        };
+                        return "mt-0.5 inline-block text-xs font-bold px-2 py-0.5 rounded font-mono $classes";
+                    }
+                    @endphp
+
                     <div class="overflow-hidden rounded-xl border border-gray-200 divide-y divide-gray-200">
 
                         {{-- Auth --}}
@@ -183,57 +197,99 @@
                             <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Authentication</span>
                         </div>
 
-                        @foreach ([
-                            ['POST',   '/api/login',   'Authenticate and receive an API token',   false],
-                            ['POST',   '/api/logout',  'Revoke the current API token',             true],
-                        ] as [$method, $path, $desc, $auth])
-                            <div class="flex items-start gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition">
-                                <span @class([
-                                    'mt-0.5 inline-block text-xs font-bold px-2 py-0.5 rounded font-mono',
-                                    'bg-green-100 text-green-700' => $method === 'GET',
-                                    'bg-blue-100 text-blue-700'   => $method === 'POST',
-                                    'bg-yellow-100 text-yellow-700' => $method === 'PUT',
-                                    'bg-purple-100 text-purple-700' => $method === 'PATCH',
-                                    'bg-red-100 text-red-700'     => $method === 'DELETE',
-                                ])>{{ $method }}</span>
+                        {{-- POST /api/login --}}
+                        <div class="px-5 py-4 bg-white hover:bg-gray-50 transition">
+                            <div class="flex items-start gap-4">
+                                <span class="{{ methodBadge('POST') }}">POST</span>
                                 <div class="flex-1">
-                                    <code class="text-sm font-mono text-gray-800">{{ $path }}</code>
-                                    <p class="text-sm text-gray-500 mt-0.5">{{ $desc }}</p>
+                                    <code class="text-sm font-mono text-gray-800">/api/login</code>
+                                    <p class="text-sm text-gray-500 mt-0.5">Authenticate and receive an API token.</p>
                                 </div>
-                                @if ($auth)
-                                    <span class="mt-0.5 text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded font-medium">Auth required</span>
-                                @endif
                             </div>
-                        @endforeach
+                            <div class="mt-3 ml-12">
+                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Request body</p>
+                                <pre class="text-xs bg-gray-50 border border-gray-200 rounded-lg p-3 text-gray-700 font-mono leading-relaxed">{{ json_encode(['email' => 'user@example.com', 'password' => 'secret'], JSON_PRETTY_PRINT) }}</pre>
+                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mt-3 mb-1">Response</p>
+                                <pre class="text-xs bg-gray-50 border border-gray-200 rounded-lg p-3 text-gray-700 font-mono leading-relaxed">{{ json_encode(['token' => '1|abc123...', 'user' => ['id' => 1, 'name' => 'Alex', 'email' => 'user@example.com']], JSON_PRETTY_PRINT) }}</pre>
+                            </div>
+                        </div>
+
+                        {{-- POST /api/logout --}}
+                        <div class="flex items-start gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition">
+                            <span class="{{ methodBadge('POST') }}">POST</span>
+                            <div class="flex-1">
+                                <code class="text-sm font-mono text-gray-800">/api/logout</code>
+                                <p class="text-sm text-gray-500 mt-0.5">Revoke the current API token. No request body required.</p>
+                            </div>
+                            <span class="mt-0.5 text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded font-medium whitespace-nowrap">Auth required</span>
+                        </div>
 
                         {{-- Todos --}}
                         <div class="bg-gray-50 px-5 py-3">
                             <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Todos</span>
                         </div>
 
-                        @foreach ([
-                            ['GET',    '/api/todos',                  'List all todos for the authenticated user'],
-                            ['POST',   '/api/todos',                  'Create a new todo  (body: title)'],
-                            ['PUT',    '/api/todos/{id}',             'Update a todo\'s title  (body: title)'],
-                            ['PATCH',  '/api/todos/{id}/complete',    'Toggle a todo\'s completed status'],
-                            ['DELETE', '/api/todos/{id}',             'Delete a todo'],
-                        ] as [$method, $path, $desc])
-                            <div class="flex items-start gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition">
-                                <span @class([
-                                    'mt-0.5 inline-block text-xs font-bold px-2 py-0.5 rounded font-mono',
-                                    'bg-green-100 text-green-700'   => $method === 'GET',
-                                    'bg-blue-100 text-blue-700'     => $method === 'POST',
-                                    'bg-yellow-100 text-yellow-700' => $method === 'PUT',
-                                    'bg-purple-100 text-purple-700' => $method === 'PATCH',
-                                    'bg-red-100 text-red-700'       => $method === 'DELETE',
-                                ])>{{ $method }}</span>
-                                <div class="flex-1">
-                                    <code class="text-sm font-mono text-gray-800">{{ $path }}</code>
-                                    <p class="text-sm text-gray-500 mt-0.5">{{ $desc }}</p>
-                                </div>
-                                <span class="mt-0.5 text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded font-medium">Auth required</span>
+                        {{-- GET /api/todos --}}
+                        <div class="flex items-start gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition">
+                            <span class="{{ methodBadge('GET') }}">GET</span>
+                            <div class="flex-1">
+                                <code class="text-sm font-mono text-gray-800">/api/todos</code>
+                                <p class="text-sm text-gray-500 mt-0.5">List all todos for the authenticated user. No request body required.</p>
                             </div>
-                        @endforeach
+                            <span class="mt-0.5 text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded font-medium whitespace-nowrap">Auth required</span>
+                        </div>
+
+                        {{-- POST /api/todos --}}
+                        <div class="px-5 py-4 bg-white hover:bg-gray-50 transition">
+                            <div class="flex items-start gap-4">
+                                <span class="{{ methodBadge('POST') }}">POST</span>
+                                <div class="flex-1">
+                                    <code class="text-sm font-mono text-gray-800">/api/todos</code>
+                                    <p class="text-sm text-gray-500 mt-0.5">Create a new todo.</p>
+                                </div>
+                                <span class="mt-0.5 text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded font-medium whitespace-nowrap">Auth required</span>
+                            </div>
+                            <div class="mt-3 ml-12">
+                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Request body</p>
+                                <pre class="text-xs bg-gray-50 border border-gray-200 rounded-lg p-3 text-gray-700 font-mono leading-relaxed">{{ json_encode(['title' => 'Buy groceries'], JSON_PRETTY_PRINT) }}</pre>
+                            </div>
+                        </div>
+
+                        {{-- PUT /api/todos/{id} --}}
+                        <div class="px-5 py-4 bg-white hover:bg-gray-50 transition">
+                            <div class="flex items-start gap-4">
+                                <span class="{{ methodBadge('PUT') }}">PUT</span>
+                                <div class="flex-1">
+                                    <code class="text-sm font-mono text-gray-800">/api/todos/{id}</code>
+                                    <p class="text-sm text-gray-500 mt-0.5">Update a todo's title.</p>
+                                </div>
+                                <span class="mt-0.5 text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded font-medium whitespace-nowrap">Auth required</span>
+                            </div>
+                            <div class="mt-3 ml-12">
+                                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Request body</p>
+                                <pre class="text-xs bg-gray-50 border border-gray-200 rounded-lg p-3 text-gray-700 font-mono leading-relaxed">{{ json_encode(['title' => 'Updated title'], JSON_PRETTY_PRINT) }}</pre>
+                            </div>
+                        </div>
+
+                        {{-- PATCH /api/todos/{id}/complete --}}
+                        <div class="flex items-start gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition">
+                            <span class="{{ methodBadge('PATCH') }}">PATCH</span>
+                            <div class="flex-1">
+                                <code class="text-sm font-mono text-gray-800">/api/todos/{id}/complete</code>
+                                <p class="text-sm text-gray-500 mt-0.5">Toggle a todo's completed status. No request body required.</p>
+                            </div>
+                            <span class="mt-0.5 text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded font-medium whitespace-nowrap">Auth required</span>
+                        </div>
+
+                        {{-- DELETE /api/todos/{id} --}}
+                        <div class="flex items-start gap-4 px-5 py-4 bg-white hover:bg-gray-50 transition">
+                            <span class="{{ methodBadge('DELETE') }}">DELETE</span>
+                            <div class="flex-1">
+                                <code class="text-sm font-mono text-gray-800">/api/todos/{id}</code>
+                                <p class="text-sm text-gray-500 mt-0.5">Delete a todo. No request body required.</p>
+                            </div>
+                            <span class="mt-0.5 text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded font-medium whitespace-nowrap">Auth required</span>
+                        </div>
 
                     </div>
                 </section>

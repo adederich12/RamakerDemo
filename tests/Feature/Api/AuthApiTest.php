@@ -61,4 +61,12 @@ class AuthApiTest extends TestCase
 
         $response->assertUnauthorized();
     }
+
+    public function test_unauthenticated_api_requests_return_json_not_a_redirect(): void
+    {
+        $response = $this->getJson('/api/todos');
+
+        $response->assertUnauthorized()
+            ->assertJson(['message' => 'Unauthenticated.']);
+    }
 }
