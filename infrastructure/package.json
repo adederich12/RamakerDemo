@@ -1,0 +1,17 @@
+{
+    "name": "ramaker-todo-infrastructure",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "synth": "cdk synth",
+        "deploy": "cdk deploy --require-approval never",
+        "destroy": "cdk destroy"
+    },
+    "devDependencies": {
+        "aws-cdk": "^2.0.0",
+        "aws-cdk-lib": "^2.0.0",
+        "constructs": "^10.0.0",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.0.0"
+    }
+}
